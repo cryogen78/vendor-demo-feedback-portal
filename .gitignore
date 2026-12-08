@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Runtime data: NEVER commit (respondent personal data, admin password, session secret)
+data/*
+!data/.gitkeep
+
+# Logs / OS / editor
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.*

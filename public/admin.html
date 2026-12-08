@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin – Demonstration Feedback</title>
+<style>
+:root{--bg:#f3f6fa;--ink:#1c2b3a;--mut:#5f7183;--pri:#1f4e79;--line:#d5dde6;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:18px} header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:860px;margin:40px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:22px;margin-bottom:16px}
+#login{max-width:460px;margin-left:auto;margin-right:auto}
+h2{margin:0 0 14px;font-size:17px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input{width:100%;padding:10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{cursor:pointer;border:0;border-radius:6px;padding:11px 18px;font:inherit;font-weight:600;background:var(--pri);color:#fff}
+.full{width:100%;margin-top:14px}
+button.sec,a.btn.sec{background:#e8eef5;color:var(--pri)}
+a.btn{display:block;text-align:center;text-decoration:none;border-radius:6px;padding:11px 18px;font-weight:600;background:var(--pri);color:#fff}
+a.sm{display:inline-block;text-decoration:none;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:600;background:#e8eef5;color:var(--pri);margin-right:4px} button.dng{background:#fbe9e7;color:var(--err);padding:6px 12px;font-size:13px}
+button:disabled{opacity:.6}
+.err{color:var(--err);font-size:13px;margin-top:10px;min-height:18px}
+.note{color:var(--mut);font-size:13px;margin:0 0 4px}
+.hide{display:none}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><h1>Demonstration Feedback – Admin</h1><p>Janaseva Sahakari Bank (Borivli) Ltd.</p></header>
+<main>
+  <div class="card" id="login">
+    <h2>Admin login</h2>
+    <label for="pw">Admin password</label>
+    <input id="pw" type="password" autocomplete="current-password" autofocus>
+    <button class="full" id="go">Login</button>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card hide" id="panel">
+    <h2>Responses</h2>
+    <p class="note" id="stat">&nbsp;</p>
+    <a class="btn full" id="analytics" href="/admin/analytics">View analytics &amp; vendor comparison</a>
+    <button class="full" id="dl">Download Excel (all responses)</button>
+    <a class="btn sec full" id="pdfAll" href="/api/admin/download-pdf" target="_blank" rel="noopener">View PDF (all responses)</a>
+    <button class="sec full" id="out">Logout</button>
+    <div class="err" id="err2"></div>
+    <div class="tbl hide" id="tbl">
+      <table>
+        <thead><tr><th>Submitted</th><th>Name</th><th>Designation</th><th>Email Id</th><th>Branch / Dept</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function api(url, opts) {
+  const r = await fetch(url, opts && { headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', ...opts });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j.error || 'Request failed'); e.status = r.status; throw e; }
+  return j;
+}
+const fmt = (iso) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+async function showPanel() {
+  try {
+    const s = await api('/api/admin/responses');
+    $('#stat').textContent = s.total === 1 ? '1 response received.' : `${s.total} responses received.`;
+    $('#rows').innerHTML = s.responses.map((r) => `<tr><td>${esc(fmt(r.submittedAt))}</td><td>${esc(r.name)}</td><td>${esc(r.designation)}</td><td>${esc(r.email)}</td><td>${esc(r.branch)}</td><td style="white-space:nowrap"><a class="sm" href="/api/admin/responses/${encodeURIComponent(r.id)}/pdf" target="_blank" rel="noopener">View PDF</a><a class="sm" href="/api/admin/responses/${encodeURIComponent(r.id)}/xlsx">Excel</a><button class="dng" data-id="${esc(r.id)}" data-n="${esc(r.name)}">Delete</button></td></tr>`).join('');
+    $('#tbl').classList.toggle('hide', !s.responses.length);
+    $('#err2').textContent = '';
+    $('#login').classList.add('hide'); $('#panel').classList.remove('hide');
+  } catch (e) {
+    if (e.status === 401) { $('#login').classList.remove('hide'); $('#panel').classList.add('hide'); return; }
+    // Logged in, but the server could not load the data: stay on the admin panel and say so.
+    $('#login').classList.add('hide'); $('#panel').classList.remove('hide');
+    $('#stat').textContent = '';
+    $('#err2').textContent = 'Logged in, but the responses could not be loaded: ' + e.message + ' (see the server log).';
+  }
+}
+$('#go').onclick = async () => {
+  $('#err').textContent = '';
+  const pw = $('#pw').value; if (!pw) return ($('#err').textContent = 'Enter the admin password.');
+  try { await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: pw }) }); $('#pw').value = ''; showPanel(); }
+  catch (e) { $('#err').textContent = e.message; }
+};
+$('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#go').click(); });
+$('#dl').onclick = async () => {
+  $('#err2').textContent = ''; const b = $('#dl'); b.disabled = true;
+  try {
+    const r = await fetch('/api/admin/download', { credentials: 'same-origin' });
+    if (!r.ok) { if (r.status === 401) return showPanel(); throw new Error('Download failed'); }
+    const blob = await r.blob(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '') || [])[1] || 'Demo_Feedback_Responses.xlsx';
+    document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+  } catch (e) { $('#err2').textContent = e.message; } finally { b.disabled = false; }
+};
+$('#rows').addEventListener('click', async (e) => {
+  const id = e.target.dataset.id; if (!id) return;
+  if (!confirm(`Permanently delete the response from ${e.target.dataset.n}? This cannot be undone.`)) return;
+  $('#err2').textContent = '';
+  try { await api('/api/admin/responses/' + encodeURIComponent(id), { method: 'DELETE' }); showPanel(); }
+  catch (err) { $('#err2').textContent = err.message; }
+});
+$('#out').onclick = async () => { await api('/api/admin/logout', { method: 'POST' }); location.reload(); };
+showPanel();
+</script>
+</body>
+</html>

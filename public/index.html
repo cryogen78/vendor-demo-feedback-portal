@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstration Feedback Form – Janaseva Sahakari Bank (Borivli) Ltd.</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#1c2b3a;--mut:#5f7183;--pri:#1f4e79;--line:#d5dde6;--err:#b3261e;--ok:#1b7a3e;--warn:#9a6700}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:18px} header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:900px;margin:20px auto;padding:0 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:17px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:4px}
+input[type=text],input[type=email],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid #8fb4d9;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.f.bad input,.f.bad select,.f.bad textarea{border-color:var(--err)}
+.msg{color:var(--err);font-size:12px;margin-top:3px}
+.req::after{content:" *";color:var(--err)}
+button{cursor:pointer;border:0;border-radius:6px;padding:10px 18px;font:inherit;font-weight:600;background:var(--pri);color:#fff}
+button.sec{background:#e8eef5;color:var(--pri)}
+a.btn{display:inline-block;text-decoration:none;border-radius:6px;padding:10px 18px;font-weight:600;background:var(--pri);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{color:var(--mut);font-size:13px}
+.banner{padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:14px}
+.banner.ok{background:#e4f5ea;color:var(--ok)} .banner.err{background:#fdecea;color:var(--err)} .banner.info{background:#e8f1fb;color:var(--pri)}
+.banner ul{margin:6px 0 0;padding-left:20px}
+.hide{display:none}
+/* progress */
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0 16px}
+.pbox{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.pbox h3{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.pbox h3 span{font-weight:500;color:var(--mut);font-size:12px}
+.chip{display:flex;justify-content:space-between;align-items:center;width:100%;margin:0 0 6px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:500;font-size:13px;text-align:left}
+.chip:last-child{margin-bottom:0}
+.chip.cur{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri)}
+.chip .st{font-size:12px;font-weight:600;color:var(--mut)}
+.chip.done .st{color:var(--ok)} .chip.partial .st{color:var(--warn)}
+/* company form */
+.fhead{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;background:#eef3f9;border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.fhead div span{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.fhead div strong{font-size:15px}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q:first-of-type{border-top:0;padding-top:0}
+.q fieldset{border:0;margin:0;padding:0;min-width:0}
+.q legend{font-weight:700;font-size:15px;padding:0;margin-bottom:2px}
+.q .qt{margin:0 0 8px;color:var(--mut);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{display:inline-block;margin:0;font-weight:500;font-size:14px;position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt span{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:18px;background:#fff;cursor:pointer}
+.opt input:checked+span{background:var(--pri);border-color:var(--pri);color:#fff}
+.opt input:focus-visible+span{outline:2px solid #8fb4d9;outline-offset:2px}
+.q.bad .opt span{border-color:var(--err)}
+.q.bad textarea,.q.bad input[type=text]{border-color:var(--err)}
+.ben{display:grid;gap:8px}
+.hint{font-size:12px;color:var(--mut);margin-top:3px}
+.optl{font-weight:500;color:var(--mut);font-size:12px;margin-left:6px}
+h3.sec{margin:20px 0 4px;padding:8px 12px;background:#eef3f9;border-left:4px solid var(--pri);border-radius:4px;font-size:14px;color:var(--pri)}
+.objective{margin:0 0 12px;font-size:13px;color:var(--mut)}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin:0 0 6px;padding:8px 12px;border:1px dashed var(--line);border-radius:6px}
+.scale b{color:var(--ink)}
+.q.lk{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:9px 0}
+.q.lk .lktxt{font-size:14px}.q.lk .lktxt b{display:inline-block;min-width:34px;color:var(--pri)}
+.q.lk .opt span{padding:5px 12px;min-width:38px;text-align:center}
+.q.lk .msg{grid-column:1/-1;margin-top:0}
+.q.lk.bad .lktxt{color:var(--err)}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.cnt{font-weight:600}
+@media (max-width:640px){.q.lk{grid-template-columns:1fr}}
+@media (max-width:520px){.opt span{padding:6px 10px}}
+</style>
+</head>
+<body>
+<header><h1>Demonstration Feedback Form</h1><p>Janaseva Sahakari Bank (Borivli) Ltd.</p></header>
+<main>
+  <div id="banner" role="status"></div>
+
+  <section id="formWrap">
+    <div class="card">
+      <h2>Respondent details</h2>
+      <div class="grid">
+        <div class="f" data-d="name"><label for="d_name" class="req">Name</label><input id="d_name" type="text" maxlength="100" autocomplete="name"><div class="msg"></div></div>
+        <div class="f" data-d="designation"><label for="d_designation" class="req">Designation</label><input id="d_designation" type="text" maxlength="100" autocomplete="organization-title"><div class="msg"></div></div>
+        <div class="f" data-d="email"><label for="d_email" class="req">Email Id</label><input id="d_email" type="email" maxlength="120" autocomplete="email"><div class="msg"></div></div>
+        <div class="f" data-d="branch"><label for="d_branch" class="req">Branch / Department</label><input id="d_branch" type="text" maxlength="100"><div class="msg"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Feedback forms</h2>
+      <p class="note" style="margin:0" id="formsNote">Choose any form(s) and company feedback you want to provide. Only the forms you answer will be submitted; you can skip the rest.</p>
+      <div class="prog" id="progress"></div>
+      <div class="grid">
+        <div class="f" id="formBox"><label for="formSel" class="req">Select form</label><select id="formSel"></select></div>
+        <div class="f hide" id="companyBox"><label for="companySel" class="req">Company</label><select id="companySel"></select></div>
+      </div>
+    </div>
+
+    <div class="card hide" id="qcard"></div>
+
+    <div class="row">
+      <button id="submit" type="button">Submit feedback</button>
+      <button id="clear" type="button" class="sec">Clear form</button>
+    </div>
+  </section>
+
+  <section id="done" class="card hide">
+    <h2>Thank you for your valuable feedback.</h2>
+    <p>Your response has been submitted successfully.</p>
+    <p class="note">Download a copy of the responses you submitted. Only the forms and companies you answered are included.</p>
+    <div class="row" style="margin:12px 0 18px">
+      <a class="btn" id="dlPdf" href="#">Download PDF</a>
+      <a class="btn" id="dlXlsx" href="#">Download Excel</a>
+    </div>
+    <div class="row"><button id="again" type="button" class="sec">Submit another response</button><button id="exit" type="button" class="sec">Finish &amp; Exit</button></div><p id="exitNote" class="note hide">You have finished. You may now close this browser tab.</p>
+  </section>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const DRAFT_KEY = 'demoFeedbackDraft_v1';
+let CFG, FORMS = {}, S = fresh();
+
+function fresh() { return { details: { name: '', designation: '', email: '' , branch: '' }, answers: {}, formId: '', company: '', attempted: false }; }
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const todayStr = () => new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+function banner(html, kind) {
+  $('#banner').innerHTML = html ? `<div class="banner ${kind}">${html}</div>` : '';
+  if (html) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+async function api(url, opts) {
+  const r = await fetch(url, opts && { headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', ...opts });
+  let j = {}; try { j = await r.json(); } catch {}
+  if (!r.ok) { const e = new Error(j.error || 'Request failed'); e.status = r.status; e.data = j; throw e; }
+  return j;
+}
+
+// ---------- state helpers ----------
+function ans(fid, company) {
+  if (!S.answers[fid]) S.answers[fid] = {};
+  if (!S.answers[fid][company]) S.answers[fid][company] = {};
+  return S.answers[fid][company];
+}
+function isAnswered(q, a) {
+  const v = a[q.key];
+  if (q.type === 'benefits') return Array.isArray(v) && v.length === 3 && v.every((x) => String(x || '').trim());
+  if (q.type === 'multichoice') return Array.isArray(v) && v.length > 0;
+  return String(v || '').trim() !== '';
+}
+const labelOf = (fid, no) => { const q = FORMS[fid].questions.find((x) => x.no === no); return q ? q.label : String(no); };
+function counts(fid, company) {
+  const a = (S.answers[fid] || {})[company] || {};
+  const req = FORMS[fid].questions.filter((q) => q.required);
+  return { done: req.filter((q) => isAnswered(q, a)).length, total: req.length };
+}
+function missing(fid, company) {
+  const a = (S.answers[fid] || {})[company] || {};
+  return FORMS[fid].questions.filter((q) => q.required && !isAnswered(q, a)).map((q) => q.no);
+}
+function hasAnyAnswers(fid, company, answers = S.answers) {
+  const a = ((answers[fid] || {})[company]) || {};
+  return Object.values(a).some((v) => Array.isArray(v) ? v.some((x) => String(x || '').trim()) : String(v ?? '').trim() !== '');
+}
+function status(fid, company) {
+  if (!hasAnyAnswers(fid, company)) return 'none';
+  const m = missing(fid, company);
+  if (!m.length) return 'done';
+  return 'partial';
+}
+const doneCount = (fid) => FORMS[fid].companies.filter((c) => status(fid, c) === 'done').length;
+function incomplete() {
+  const out = [];
+  // Only validate a form/company when the respondent has entered at least one answer there.
+  CFG.forms.forEach((f) => f.companies.forEach((c) => {
+    if (!hasAnyAnswers(f.id, c)) return;
+    const m = missing(f.id, c); if (m.length) out.push({ fid: f.id, company: c, nos: m });
+  }));
+  return out;
+}
+
+// ---------- draft ----------
+let saveTimer;
+function saveDraft() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(S)); } catch {} }, 250);
+}
+function loadDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (!d || !d.details) return false;
+    const next = fresh();
+    Object.assign(next.details, d.details);
+    next.answers = d.answers && typeof d.answers === 'object' ? d.answers : {};
+    if (FORMS[d.formId]) { next.formId = d.formId; if (FORMS[d.formId].companies.includes(d.company)) next.company = d.company; }
+    S = next;
+    const any = Object.values(S.details).some(Boolean) || Object.keys(S.answers).length;
+    return !!any;
+  } catch { return false; }
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch {} }
+
+// ---------- rendering ----------
+function renderDetails() {
+  ['name', 'designation', 'email', 'branch'].forEach((k) => { $('#d_' + k).value = S.details[k]; });
+}
+function renderProgress() {
+  $('#progress').innerHTML = CFG.forms.map((f) => `
+    <div class="pbox"><h3>${esc(f.label)} <span>${doneCount(f.id)} of ${f.companies.length} companies done</span></h3>
+    ${f.companies.map((c) => {
+      const st = status(f.id, c), cur = f.id === S.formId && c === S.company;
+      return `<button type="button" class="chip ${st} ${cur ? 'cur' : ''}" data-f="${esc(f.id)}" data-c="${esc(c)}"><span>${esc(c)}</span><span class="st">${st === 'done' ? '✓ Done' : st === 'partial' ? 'In progress' : 'Pending'}</span></button>`;
+    }).join('')}</div>`).join('');
+}
+function renderSelects() {
+  $('#formSel').innerHTML = '<option value="">— Select form —</option>' + CFG.forms.map((f) =>
+    `<option value="${esc(f.id)}" ${f.id === S.formId ? 'selected' : ''}>${esc(f.label)} (${doneCount(f.id)} of ${f.companies.length} companies done)</option>`).join('');
+  const box = $('#companyBox');
+  if (!S.formId) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  $('#companySel').innerHTML = '<option value="">— Select company —</option>' + FORMS[S.formId].companies.map((c) =>
+    `<option value="${esc(c)}" ${c === S.company ? 'selected' : ''}>${status(S.formId, c) === 'done' ? '✓ ' : ''}${esc(c)}</option>`).join('');
+}
+function refreshStatus() { renderProgress(); renderSelects(); }
+
+function qHtml(q, a, bad) {
+  const msg = `<div class="msg">${bad ? 'This question is required.' : ''}</div>`;
+  const star = q.required ? '<span class="req"></span>' : '<span class="optl">(optional)</span>';
+  if (q.type === 'likert') {
+    const sel = a[q.key];
+    return `<div class="q lk ${bad ? 'bad' : ''}" data-no="${q.no}" role="group" aria-label="${esc(q.label + '. ' + q.title)}"><div class="lktxt"><b>${esc(q.label)}</b> ${esc(q.title)}${star}</div><div class="opts">${['1', '2', '3', '4', '5', 'N/A'].map((o) => `<label class="opt"><input type="radio" name="q${q.no}" value="${o}" data-q="${q.key}" ${sel === o ? 'checked' : ''}><span>${o}</span></label>`).join('')}</div>${msg}</div>`;
+  }
+  let body;
+  if (q.type === 'choice') {
+    body = `<div class="opts">${q.options.map((o) => `<label class="opt"><input type="radio" name="q${q.no}" value="${esc(o)}" data-q="${q.key}" ${a[q.key] === o ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>${q.hint ? `<div class="hint">${esc(q.hint)}</div>` : ''}`;
+  } else if (q.type === 'multichoice') {
+    const v = Array.isArray(a[q.key]) ? a[q.key] : [];
+    body = `<div class="checks">${q.options.map((o) => `<label class="opt"><input type="checkbox" value="${esc(o)}" data-q="${q.key}" ${v.includes(o) ? 'checked' : ''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+  } else if (q.type === 'benefits') {
+    const v = Array.isArray(a[q.key]) ? a[q.key] : ['', '', ''];
+    body = `<div class="ben">${[0, 1, 2].map((i) => `<input type="text" maxlength="${q.max}" data-q="${q.key}" data-i="${i}" value="${esc(v[i] || '')}" placeholder="Benefit ${i + 1}" aria-label="Benefit ${i + 1}">`).join('')}</div>`;
+  } else if (q.type === 'shorttext') {
+    body = `<input type="text" maxlength="${q.max}" data-q="${q.key}" value="${esc(a[q.key] || '')}" aria-label="${esc(q.title)}">`;
+  } else {
+    body = `<textarea data-q="${q.key}" maxlength="${q.max}" aria-label="${esc(q.title)}">${esc(a[q.key] || '')}</textarea>${q.hint ? `<div class="hint">${esc(q.hint)}</div>` : ''}`;
+  }
+  return `<div class="q ${bad ? 'bad' : ''}" data-no="${q.no}"><fieldset><legend>${esc(q.label)}. ${esc(q.title)}${star}</legend>${q.text ? `<p class="qt">${esc(q.text)}</p>` : ''}${body}${msg}</fieldset></div>`;
+}
+function updCount() {
+  const el = $('#cnt'); if (!el || !S.formId || !S.company) return;
+  const c = counts(S.formId, S.company); el.textContent = `${c.done} of ${c.total} required answered`;
+}
+function renderQuestions() {
+  const card = $('#qcard');
+  if (!S.formId || !S.company) { card.classList.add('hide'); card.innerHTML = ''; return; }
+  const form = FORMS[S.formId], a = ans(S.formId, S.company);
+  const miss = S.attempted ? missing(S.formId, S.company) : [];
+  let lastSection = null;
+  const qs = form.questions.map((q) => {
+    let head = '';
+    if (q.section && q.section !== lastSection) { head = `<h3 class="sec">${esc(q.section)}</h3>`; }
+    lastSection = q.section || null;
+    return head + qHtml(q, a, miss.includes(q.no));
+  }).join('');
+  const scale = form.scaleLegend ? `<div class="scale"><span><b>Rating scale:</b> for every rating statement choose one value.</span>${form.scaleLegend.map(([v, l]) => `<span><b>${esc(v)}</b> = ${esc(l)}</span>`).join('')}</div>` : '';
+  card.innerHTML = `
+    <div class="fhead">
+      <div><span>Form</span><strong>${esc(form.label)}</strong></div>
+      <div><span>Product Name</span><strong>${esc(form.product)}</strong></div>
+      <div><span>Company Name</span><strong>${esc(S.company)}</strong></div>
+      <div><span>Date</span><strong>${todayStr()}</strong></div>
+      <div><span>Progress</span><strong class="cnt" id="cnt"></strong></div>
+    </div>${form.objective ? `<p class="objective"><b>Objective:</b> ${esc(form.objective)}</p>` : ''}${scale}${qs}
+`;
+  card.classList.remove('hide');
+  updCount();
+}
+function go(fid, company, scroll) {
+  S.formId = fid || ''; S.company = company || '';
+  refreshStatus(); renderQuestions(); saveDraft();
+  if (scroll && company) $('#qcard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- events ----------
+['name', 'designation', 'email', 'branch'].forEach((k) => {
+  const el = $('#d_' + k);
+  el.addEventListener('input', () => {
+    S.details[k] = el.value; saveDraft();
+    const box = el.closest('.f'); box.classList.remove('bad'); box.querySelector('.msg').textContent = '';
+  });
+});
+function setDetailError(k, m) {
+  const box = document.querySelector(`.f[data-d="${k}"]`); box.classList.add('bad'); box.querySelector('.msg').textContent = m;
+}
+$('#formSel').addEventListener('change', (e) => go(e.target.value, ''));
+$('#companySel').addEventListener('change', (e) => go(S.formId, e.target.value));
+$('#progress').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (b) go(b.dataset.f, b.dataset.c, true);
+});
+function onAnswer(e) {
+  const t = e.target, k = t.dataset.q; if (!k) return;
+  const a = ans(S.formId, S.company);
+  if (t.type === 'checkbox') {
+    const arr = Array.isArray(a[k]) ? a[k] : [];
+    a[k] = t.checked ? Array.from(new Set(arr.concat(t.value))) : arr.filter((x) => x !== t.value);
+  } else if (t.dataset.i !== undefined) {
+    const arr = Array.isArray(a[k]) ? a[k] : ['', '', ''];
+    arr[+t.dataset.i] = t.value; a[k] = arr;
+  } else a[k] = t.value;
+  const qEl = t.closest('.q'), no = +qEl.dataset.no;
+  if (!missing(S.formId, S.company).includes(no)) { qEl.classList.remove('bad'); const m = qEl.querySelector('.msg'); if (m) m.textContent = ''; }
+  refreshStatus(); updCount(); saveDraft();
+}
+$('#qcard').addEventListener('input', onAnswer);
+$('#qcard').addEventListener('change', (e) => { if (e.target.type === 'radio' || e.target.type === 'checkbox') onAnswer(e); });
+
+function validateDetailsLocal() {
+  let bad = 0;
+  ['name', 'designation', 'email', 'branch'].forEach((k) => {
+    const v = S.details[k].trim(), label = { name: 'Name', designation: 'Designation', email: 'Email Id', branch: 'Branch / Department' }[k];
+    if (!v) { setDetailError(k, `${label} is required`); bad++; }
+    else if (k === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setDetailError(k, 'Enter a valid email address'); bad++; }
+  });
+  return bad;
+}
+$('#submit').onclick = async () => {
+  banner('');
+  S.attempted = true;
+  document.querySelectorAll('.f.bad').forEach((b) => { b.classList.remove('bad'); const m = b.querySelector('.msg'); if (m) m.textContent = ''; });
+  const detailBad = validateDetailsLocal();
+  const inc = incomplete();
+  const selectedCount = CFG.forms.reduce((n, f) => n + f.companies.filter((c) => hasAnyAnswers(f.id, c)).length, 0);
+  if (!selectedCount && !detailBad) {
+    banner('Please answer at least one question in a form/company you want to submit. You can skip all other forms and companies.', 'err');
+    return;
+  }
+  if (detailBad || inc.length) {
+    const lines = inc.map((x) => {
+      const ls = x.nos.map((n) => labelOf(x.fid, n)), shown = ls.slice(0, 14).join(', ') + (ls.length > 14 ? ` … and ${ls.length - 14} more` : '');
+      return `<li>${esc(FORMS[x.fid].label)} › ${esc(x.company)}: question${ls.length > 1 ? 's' : ''} ${esc(shown)}</li>`;
+    }).join('');
+    banner(`Please complete the mandatory fields in the form(s) you have started before submitting.${detailBad ? '<br>Respondent details are incomplete.' : ''}${inc.length ? `<ul>${lines}</ul>` : ''}`, 'err');
+    if (inc.length) {
+      // if the details are fine, take the user straight to the first incomplete form
+      const here = inc.find((x) => x.fid === S.formId && x.company === S.company) || inc[0];
+      go(here.fid, here.company);
+    }
+    if (detailBad) document.querySelector('.f.bad').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else setTimeout(() => { const b = document.querySelector('.q.bad'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50);
+    return;
+  }
+  const btn = $('#submit'); btn.disabled = true;
+  try {
+    const res = await api('/api/submit', { method: 'POST', body: JSON.stringify({ details: S.details, forms: S.answers }) });
+    $('#dlPdf').href = '/api/receipt/' + encodeURIComponent(res.token) + '/pdf';
+    $('#dlXlsx').href = '/api/receipt/' + encodeURIComponent(res.token) + '/xlsx';
+    $('#exitNote').classList.add('hide');
+    clearDraft(); S = fresh();
+    $('#formWrap').classList.add('hide'); $('#done').classList.remove('hide');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    let msg = esc(err.message);
+    (err.data && err.data.errors || []).forEach((x) => { if (x.scope === 'details') setDetailError(x.field, x.message); });
+    banner(msg, 'err');
+  } finally { btn.disabled = false; }
+};
+function resetAll() {
+  clearDraft(); S = fresh(); renderDetails(); refreshStatus(); renderQuestions();
+  document.querySelectorAll('.f.bad').forEach((b) => { b.classList.remove('bad'); const m = b.querySelector('.msg'); if (m) m.textContent = ''; });
+}
+$('#clear').onclick = () => { if (confirm('Clear everything you have entered on this form?')) { resetAll(); banner(''); } };
+$('#again').onclick = () => { $('#dlPdf').href = '#'; $('#dlXlsx').href = '#'; $('#exitNote').classList.add('hide'); resetAll(); banner(''); $('#done').classList.add('hide'); $('#formWrap').classList.remove('hide'); window.scrollTo({ top: 0 }); };
+$('#exit').onclick = () => { clearDraft(); $('#exitNote').classList.remove('hide'); try { window.close(); } catch {} }; 
+
+(async function init() {
+  try { CFG = await api('/api/config'); }
+  catch { return banner('Could not load the form. Please refresh the page or contact the administrator.', 'err'); }
+  CFG.forms.forEach((f) => { FORMS[f.id] = f; });
+  $('#formsNote').innerHTML = `Select a form and company from the menus, and complete only the feedback you want to provide. You may skip any other form or company. Within a form/company you start, questions marked * must be answered.`;
+  const restored = loadDraft();
+  renderDetails(); refreshStatus(); renderQuestions();
+  if (restored) banner('Your earlier unsaved entries on this computer were restored. Use “Clear form” if you want to start a fresh response.', 'info');
+})();
+</script>
+</body>
+</html>

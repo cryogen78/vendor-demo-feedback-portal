@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Analytics – Demonstration Feedback</title>
+<style>
+:root{--bg:#f3f6fa;--ink:#1c2b3a;--mut:#5f7183;--pri:#1f4e79;--line:#d5dde6;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+header{background:var(--pri);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px} header p{margin:2px 0 0;font-size:13px;opacity:.85}
+header a{color:#fff;font-weight:600;text-decoration:none;background:rgba(255,255,255,.18);padding:7px 14px;border-radius:6px}
+main{max-width:1100px;margin:18px auto;padding:0 14px 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}
+.bar label{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-bottom:3px}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;min-width:240px}
+button{cursor:pointer;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;background:var(--pri);color:#fff}
+button.sec{background:#e8eef5;color:var(--pri)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px;break-inside:avoid-page}
+h2{margin:0 0 4px;font-size:17px} h3{margin:16px 0 8px;font-size:14px}
+.sub{color:var(--mut);font-size:12.5px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi span{display:block;color:var(--mut);font-size:12px;font-weight:600}
+.kpi strong{display:block;font-size:22px;margin-top:2px} .kpi small{color:var(--mut)}
+.row{display:grid;grid-template-columns:minmax(150px,260px) 1fr 70px;gap:10px;align-items:center;margin:6px 0}
+.row .lb{font-size:13px;overflow-wrap:anywhere}
+.track{background:#eef2f7;border-radius:5px;height:20px;position:relative;overflow:hidden}
+.fill{height:100%;border-radius:5px}
+.row .v{font-weight:700;text-align:right;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;background:#f7f9fc}
+td.num,th.num{text-align:center}
+td.heat{text-align:center;font-weight:600}
+td.best{outline:2px solid var(--pri);outline-offset:-2px}
+tr.secrow td{font-weight:700;background:#eef3f9;color:#1f4e79}
+tr.secrow td.heat{color:#1c2b3a}
+tr.total td{font-weight:700;border-top:2px solid var(--line)}
+.tbl{overflow-x:auto}
+.stack{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#eef2f7}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0 10px}
+.legend b{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){.pair{grid-template-columns:1fr}.row{grid-template-columns:1fr 50px}.row .track{grid-column:1/-1;grid-row:2}}
+details{border:1px solid var(--line);border-radius:8px;margin:8px 0;padding:8px 12px;background:#fbfcfe}
+summary{cursor:pointer;font-weight:600}
+.cm{border-left:3px solid var(--line);margin:6px 0 6px 4px;padding:3px 10px}
+.cm small{color:var(--mut)}
+.msg{padding:12px 14px;border-radius:8px;background:#fdecea;color:var(--err);margin-bottom:14px}
+.empty{color:var(--mut);padding:18px 0}
+.hide{display:none}
+@media print{header a,.bar,.noprint{display:none!important}body{background:#fff}.card{border-color:#bbb}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Analytics &amp; Vendor Comparison</h1><p>Janaseva Sahakari Bank (Borivli) Ltd. – Demonstration Feedback</p></div>
+  <a href="/admin">← Back to admin</a>
+</header>
+<main>
+  <div class="bar">
+    <div><label for="branch">Branch / Department</label><select id="branch"><option value="">All branches / departments</option></select></div>
+    <button id="xl" type="button">Download analytics (Excel)</button>
+    <button id="pr" type="button" class="sec">Print / Save as PDF</button>
+  </div>
+  <div id="err" class="msg hide"></div>
+  <div id="out"></div>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (v, d = 2) => (v == null ? '–' : Number(v).toFixed(d));
+const heat = (v) => (v == null ? '#fff' : `hsl(${Math.round(((v - 1) / 4) * 120)} 62% 82%)`);
+const barColor = (v) => `hsl(${Math.round(((v - 1) / 4) * 120)} 55% 45%)`;
+const DIST = ['#2e7d32', '#7cb342', '#fbc02d', '#fb8c00', '#c62828'];
+const DIST_LABEL = ['5 – Best', '4', '3', '2', '1 – Lowest'];
+let D = null;
+
+function hrow(label, value, max, text, color) {
+  const w = value == null ? 0 : Math.max(0, Math.min(100, (value / max) * 100));
+  return `<div class="row"><div class="lb">${esc(label)}</div><div class="track"><div class="fill" style="width:${w}%;background:${color}"></div></div><div class="v">${esc(text)}</div></div>`;
+}
+
+async function api(url) {
+  const r = await fetch(url, { credentials: 'same-origin' });
+  if (r.status === 401) { location.href = '/admin'; throw new Error('login'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+
+async function load() {
+  const b = $('#branch').value;
+  try {
+    D = await api('/api/admin/analytics' + (b ? '?branch=' + encodeURIComponent(b) : ''));
+    $('#err').classList.add('hide');
+  } catch (e) { if (e.message !== 'login') { $('#err').textContent = 'Could not load analytics: ' + e.message; $('#err').classList.remove('hide'); } return; }
+  // keep the filter list in sync (list always comes from all responses)
+  const sel = $('#branch'), cur = D.branchFilter;
+  sel.innerHTML = '<option value="">All branches / departments</option>' + D.branches.map((x) => `<option value="${esc(x.name)}" ${x.name.toLowerCase() === cur.toLowerCase() ? 'selected' : ''}>${esc(x.name)} (${x.count})</option>`).join('');
+  render();
+}
+
+function render() {
+  const out = $('#out');
+  if (!D.respondents) { out.innerHTML = `<div class="card empty">${D.branchFilter ? 'No responses for this branch / department.' : 'No responses have been submitted yet.'}</div>`; return; }
+
+  const topBy = (fid) => D.vendors.find((v) => v.form === fid && v.overall != null);
+  let h = '<div class="cards">';
+  h += `<div class="kpi"><span>Respondents</span><strong>${D.respondents}</strong><small>${D.branchFilter ? 'in ' + esc(D.branchFilter) + ' (of ' + D.totalRespondents + ' total)' : 'each rated every company'}</small></div>`;
+  D.forms.forEach((f) => { const t = topBy(f.id); h += `<div class="kpi"><span>Top-rated ${esc(f.label)} vendor</span><strong>${t ? esc(t.company) : '–'}</strong><small>${t ? 'Overall average ' + fmt(t.overall) + ' / 5' : ''}</small></div>`; });
+  h += '</div>';
+
+  // 1. ranking across all vendors
+  h += `<div class="card"><h2>Vendor ranking</h2><p class="sub">Overall average of all rating questions on a 1–5 scale (best option = 5, lowest option = 1). Highest first.</p>`;
+  h += D.vendors.map((v) => hrow(`${v.rank}. ${v.company} (${v.formLabel})`, v.overall, 5, fmt(v.overall), v.overall == null ? '#ccc' : barColor(v.overall))).join('');
+  h += `<h3>Summary table</h3><div class="tbl"><table><thead><tr><th class="num">Rank</th><th>Vendor</th><th>Form</th><th class="num">Respondents</th><th class="num">Overall avg (1–5)</th><th class="num">Overall Rating given (1–5)</th><th class="num">Overall satisfaction (1–5)</th><th class="num">Would recommend</th></tr></thead><tbody>`;
+  h += D.vendors.map((v) => `<tr><td class="num">${v.rank ?? '–'}</td><td>${esc(v.company)}</td><td>${esc(v.formLabel)}</td><td class="num">${v.n}</td><td class="num heat" style="background:${heat(v.overall)}">${fmt(v.overall)}</td><td class="num heat" style="background:${heat(v.rating)}">${fmt(v.rating)}</td><td class="num heat" style="background:${heat(v.satisfaction)}">${fmt(v.satisfaction)}</td><td class="num">${v.recommendPct == null ? '–' : fmt(v.recommendPct, 0) + '%'}</td></tr>`).join('');
+  h += '</tbody></table></div><p class="sub" style="margin-top:8px">“Would recommend” = share answering Definitely Yes or Yes to the final recommendation question of each form.</p></div>';
+
+  // 2. same vendor in more than one form
+  const byCo = {};
+  D.vendors.forEach((v) => { (byCo[v.company] = byCo[v.company] || []).push(v); });
+  const multi = Object.values(byCo).filter((a) => a.length > 1);
+  multi.forEach((a) => {
+    h += `<div class="card"><h2>${esc(a[0].company)} – across forms</h2><p class="sub">The same vendor demonstrated in more than one form.</p><div class="pair">`;
+    [['Overall average (1–5)', 'overall', 5, (x) => fmt(x)], ['Overall Rating given (1–5)', 'rating', 5, (x) => fmt(x)], ['Overall satisfaction (1–5)', 'satisfaction', 5, (x) => fmt(x)], ['Would recommend (%)', 'recommendPct', 100, (x) => (x == null ? '–' : fmt(x, 0) + '%')]].forEach(([t, k, max, f]) => {
+      h += `<div><h3>${t}</h3>${a.map((v) => hrow(v.formLabel, v[k], max, f(v[k]), k === 'recommendPct' ? '#1f4e79' : (v[k] == null ? '#ccc' : barColor(v[k])))).join('')}</div>`;
+    });
+    h += '</div></div>';
+  });
+
+  // 3. per form details
+  D.forms.forEach((f) => {
+    h += `<div class="card"><h2>${esc(f.label)} – question-wise averages</h2><p class="sub">Average score per question and company (1–5). The outlined cell is the highest in its row${f.questions.some((q) => q.section) ? '; shaded section rows show the section average' : ''}. “N/A” answers are left out of averages. Product: ${esc(f.product)}.</p><div class="tbl"><table><thead><tr><th>Question</th>${f.companies.map((c) => `<th class="num">${esc(c.company)}</th>`).join('')}</tr></thead><tbody>`;
+    let lastSec = null;
+    f.questions.forEach((q, qi) => {
+      if (q.section && q.section !== lastSec) {
+        h += `<tr class="secrow"><td>${esc(q.section)}</td>${f.companies.map((c) => { const sc = c.sections.find((x) => x.name === q.section); const v = sc ? sc.avg : null; return `<td class="heat" style="background:${heat(v)}">${fmt(v)}</td>`; }).join('')}</tr>`;
+      }
+      lastSec = q.section || null;
+      const vals = f.companies.map((c) => c.questions[qi].avg), mx = Math.max(...vals.map((v) => (v == null ? -1 : v)));
+      h += `<tr><td${q.section ? ' style="padding-left:22px"' : ''}>${esc(q.label)}. ${esc(q.title)}</td>${vals.map((v) => `<td class="heat ${v != null && v === mx && vals.filter((x) => x === mx).length < vals.length ? 'best' : ''}" style="background:${heat(v)}">${fmt(v)}</td>`).join('')}</tr>`;
+    });
+    h += `<tr class="total"><td>Overall average</td>${f.companies.map((c) => `<td class="heat" style="background:${heat(c.overall)}">${fmt(c.overall)}</td>`).join('')}</tr></tbody></table></div>`;
+
+    h += `<h3>Rating distribution (all rating questions)</h3><div class="legend">${DIST_LABEL.map((l, i) => `<span><b style="background:${DIST[i]}"></b>${l}</span>`).join('')}</div>`;
+    f.companies.forEach((c) => {
+      const tot = c.dist.reduce((s, x) => s + x, 0) || 1;
+      h += `<div class="row"><div class="lb">${esc(c.company)}</div><div class="stack">${c.dist.map((x, i) => `<i style="width:${(x / tot) * 100}%;background:${DIST[i]}" title="${DIST_LABEL[i]}: ${x} answers (${((x / tot) * 100).toFixed(0)}%)"></i>`).join('')}</div><div class="v">${fmt((c.dist[0] + c.dist[1]) / tot * 100, 0)}%<br><small style="font-weight:400;color:#5f7183">4–5</small></div></div>`;
+    });
+
+    const hasProfile = f.companies.some((c) => c.profile.length);
+    if (hasProfile) {
+      h += `<h3>Respondent profile &amp; priorities</h3><p class="sub">Number of respondents choosing each option (not scored).</p>`;
+      f.companies.forEach((c) => {
+        h += `<h3 style="margin-top:10px">${esc(c.company)}</h3><div class="pair">` + c.profile.map((p) => {
+          const mx = Math.max(1, ...p.options.map((o) => o.count));
+          return `<div><b>${esc(p.label)}. ${esc(p.title)}</b>${p.multi ? ' <small style="color:#5f7183">(multiple answers possible)</small>' : ''}${p.options.map((o) => hrow(o.option, o.count, mx, String(o.count), '#1f4e79')).join('')}</div>`;
+        }).join('') + '</div>';
+      });
+    }
+
+    h += `<h3>Written responses</h3>`;
+    f.companies.forEach((c) => {
+      const cnt = c.comments.reduce((s, q) => s + q.items.length, 0);
+      h += `<details><summary>${esc(c.company)} <small style="color:#5f7183;font-weight:400">(${cnt} written answers)</small></summary>`;
+      c.comments.forEach((q) => {
+        if (!q.items.length) return;
+        h += `<h3>${esc(q.label)}. ${esc(q.title)}</h3>` + q.items.map((it) => `<div class="cm">${esc(it.text)}<br><small>${esc(it.name)} · ${esc(it.branch)}</small></div>`).join('');
+      });
+      h += '</details>';
+    });
+    h += '</div>';
+  });
+
+  // 4. participation
+  const bmax = Math.max(1, ...D.branches.map((b) => b.count));
+  h += `<div class="card"><h2>Participation by branch / department</h2><p class="sub">Number of respondents (all branches, not affected by the filter).</p>${D.branches.map((b) => hrow(b.name, b.count, bmax, String(b.count), '#1f4e79')).join('') || '<div class="empty">No data.</div>'}</div>`;
+
+  $('#out').innerHTML = h;
+}
+
+$('#branch').addEventListener('change', load);
+$('#xl').onclick = () => { const b = $('#branch').value; location.href = '/api/admin/analytics.xlsx' + (b ? '?branch=' + encodeURIComponent(b) : ''); };
+$('#pr').onclick = () => window.print();
+window.addEventListener('beforeprint', () => document.querySelectorAll('details').forEach((d) => { d.dataset.was = d.open ? '1' : ''; d.open = true; }));
+window.addEventListener('afterprint', () => document.querySelectorAll('details').forEach((d) => { d.open = !!d.dataset.was; }));
+load();
+</script>
+</body>
+</html>
